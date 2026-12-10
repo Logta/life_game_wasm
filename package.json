@@ -43,12 +43,12 @@
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
-    "@types/node": "^26.6.6",
-    "oxfmt": "^0.75.0",
-    "oxlint": "^1.90.0",
-    "terser": "^5.51.2",
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "terser": "^5.51.4",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5",
+    "vite": "^8.4.1",
     "vite-plugin-wasm": "^3.6.0"
   },
   "engines": {
