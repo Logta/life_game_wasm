@@ -1,5 +1,5 @@
 [tools]
-node = "26.13.0"
+node = "26.15.0"
 rust = { version = "1.97.1", components = "clippy,rustfmt" }
 bun = "1.4.4"
 
