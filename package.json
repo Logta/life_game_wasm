@@ -30,7 +30,7 @@
     "build": "bun run build:wasm && bun run build:ts && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "cargo test && wasm-pack test --headless && bun test src",
+    "test": "cargo test && wasm-pack test --headless --firefox && bun test src",
     "test:ts": "bun test src",
     "mutants:ts": "stryker run",
     "mutants:rust": "cargo mutants",
