@@ -62,6 +62,12 @@ jobs:
     - name: Run Rust tests
       run: cargo test --verbose
 
+    # tests/integration_test.rs は wasm32 のブラウザ専用で、上の cargo test では実行されない。
+    # driver を wasm-pack に自動取得させるとランナーの Chrome と版がずれることがあるため、
+    # ランナーに Chrome と揃えて入っている ChromeDriver を指定する。
+    - name: Run WebAssembly tests in headless Chrome
+      run: wasm-pack test --headless --chrome --chromedriver "$CHROMEWEBDRIVER/chromedriver"
+
     - name: Run Rust clippy
       run: cargo clippy -- -D warnings
 
