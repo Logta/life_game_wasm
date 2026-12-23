@@ -17,7 +17,9 @@ Always run these before considering a task complete:
 - `cargo fmt -- --check` - Check Rust formatting
 
 ## Test Commands
-- `cargo test` - Run Rust tests
+- `cargo test` - Run Rust tests (does not run `tests/integration_test.rs`, which is browser-only)
+- `wasm-pack test --headless --firefox` - Run the browser tests in `tests/` (canvas rendering etc.).
+  CI runs them with `--chrome`
 - `bun run test:ts` - Run TypeScript unit tests
 - `bun run test` - Run all tests (Rust + WASM + TypeScript)
 - `mise run mutants` - Mutation testing (cargo-mutants for Rust core logic, Stryker + `bun test` for TS core logic).

@@ -12,7 +12,7 @@ Rust と WebAssembly で構築された Conway's Game of Life の高性能実装
 
 ## 🎮 ライブデモ
 
-開発サーバーを起動して `http://localhost:5173` にアクセス:
+開発サーバーを起動して `http://localhost:3000` にアクセス:
 
 ```bash
 mise run dev
@@ -131,7 +131,7 @@ bun run test
 # Rustユニットテストのみ実行
 cargo test
 
-# ブラウザでWebAssemblyテストを実行
+# ブラウザでWebAssemblyテストを実行（Canvasの描画結果もここで確認。CIではChromeで実行）
 wasm-pack test --headless --firefox
 
 # TypeScriptユニットテストのみ実行
