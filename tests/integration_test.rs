@@ -1,6 +1,8 @@
 // Import from the compiled library
 use life_game_wasm::GameOfLife;
+use wasm_bindgen::JsCast;
 use wasm_bindgen_test::*;
+use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
 wasm_bindgen_test_configure!(run_in_browser);
 
@@ -65,4 +67,104 @@ fn test_randomize() {
     // Randomize should reset generation
     game.randomize();
     assert_eq!(game.generation(), 0);
+}
+
+const BLACK: [u8; 4] = [0x00, 0x00, 0x00, 0xff];
+const GRID: [u8; 4] = [0x33, 0x33, 0x33, 0xff];
+const WHITE: [u8; 4] = [0xff, 0xff, 0xff, 0xff];
+
+/// Create a real canvas that fits a field of the given size (10px per cell).
+fn create_context(cols: u32, rows: u32) -> CanvasRenderingContext2d {
+    let document = web_sys::window().unwrap().document().unwrap();
+    let canvas: HtmlCanvasElement = document
+        .create_element("canvas")
+        .unwrap()
+        .dyn_into()
+        .unwrap();
+    canvas.set_width(cols * 10);
+    canvas.set_height(rows * 10);
+    canvas
+        .get_context("2d")
+        .unwrap()
+        .unwrap()
+        .dyn_into()
+        .unwrap()
+}
+
+/// Assert the color of every pixel, given the expected color for each (x, y).
+fn assert_pixels(
+    ctx: &CanvasRenderingContext2d,
+    width: u32,
+    height: u32,
+    expected: impl Fn(u32, u32) -> [u8; 4],
+) {
+    let data = ctx
+        .get_image_data(0.0, 0.0, width as f64, height as f64)
+        .unwrap()
+        .data();
+    for y in 0..height {
+        for x in 0..width {
+            let i = ((y * width + x) * 4) as usize;
+            assert_eq!(data[i..i + 4], expected(x, y), "pixel at ({x}, {y})");
+        }
+    }
+}
+
+fn is_grid_line(x: u32, y: u32) -> bool {
+    x.is_multiple_of(10) || y.is_multiple_of(10)
+}
+
+#[wasm_bindgen_test]
+fn test_render_draws_grid_lines_over_background() {
+    let ctx = create_context(4, 3);
+    GameOfLife::new(4, 3).render(&ctx);
+
+    // Lines are exactly 1px wide and not blurred into the neighboring pixels.
+    assert_pixels(
+        &ctx,
+        40,
+        30,
+        |x, y| {
+            if is_grid_line(x, y) { GRID } else { BLACK }
+        },
+    );
+}
+
+#[wasm_bindgen_test]
+fn test_render_keeps_grid_lines_around_alive_cells() {
+    let ctx = create_context(4, 3);
+    let mut game = GameOfLife::new(4, 3);
+    // Two adjacent cells, so that the line between them is also checked.
+    game.toggle_cell(1, 1);
+    game.toggle_cell(1, 2);
+    game.render(&ctx);
+
+    assert_pixels(&ctx, 40, 30, |x, y| {
+        if is_grid_line(x, y) {
+            GRID
+        } else if y / 10 == 1 && (x / 10 == 1 || x / 10 == 2) {
+            WHITE
+        } else {
+            BLACK
+        }
+    });
+}
+
+#[wasm_bindgen_test]
+fn test_render_erases_cells_from_previous_frame() {
+    let ctx = create_context(4, 3);
+    let mut game = GameOfLife::new(4, 3);
+    game.toggle_cell(1, 1);
+    game.render(&ctx);
+    game.clear();
+    game.render(&ctx);
+
+    assert_pixels(
+        &ctx,
+        40,
+        30,
+        |x, y| {
+            if is_grid_line(x, y) { GRID } else { BLACK }
+        },
+    );
 }
