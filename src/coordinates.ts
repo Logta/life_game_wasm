@@ -17,8 +17,9 @@ export function getClickCoordinates(
   cellSize: number
 ): Coordinates {
   const rect = canvas.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
+  // rect は枠線の外側が基準なので、枠線の太さ(clientLeft/clientTop)も引いて描画領域の左上に合わせる
+  const x = event.clientX - rect.left - canvas.clientLeft;
+  const y = event.clientY - rect.top - canvas.clientTop;
   const col = Math.floor(x / cellSize);
   const row = Math.floor(y / cellSize);
   return { row, col };

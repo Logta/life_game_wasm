@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup mise (node/bun/rust versions from mise.toml)
-        uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           install: true
           cache: true
@@ -45,8 +45,8 @@ jobs:
       # リリースバイナリを SHA256 検証してから配置する（book-garden と同じ方式）。
       - name: Install wasm-pack (prebuilt binary, checksum verified)
         env:
-          WASM_PACK_VERSION: "0.15.0"
-          WASM_PACK_SHA256: c09f971ecaed9a2efc80fdcea7a00ef6b53c7fadc8c57d1f61b53a6aa66b668a
+          WASM_PACK_VERSION: "0.15.1"
+          WASM_PACK_SHA256: 410101009739b9d01c7d5affaaad6e9c9a24b4cba6791a4805db8e89b9bf7af2
         run: |
           set -euo pipefail
           archive="wasm-pack-v${WASM_PACK_VERSION}-x86_64-unknown-linux-musl.tar.gz"
@@ -68,7 +68,7 @@ jobs:
           enablement: true
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./dist
 

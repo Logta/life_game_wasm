@@ -2,12 +2,17 @@ import { describe, expect, test } from "bun:test";
 import { getClickCoordinates, isValidCoordinate } from "./coordinates";
 
 /**
- * getBoundingClientRect() の最小限のモックを持つCanvas要素を作成
- * Create a minimal canvas-like object with a stubbed getBoundingClientRect()
+ * getBoundingClientRect() と枠線の太さの最小限のモックを持つCanvas要素を作成
+ * Create a minimal canvas-like object with a stubbed getBoundingClientRect() and border widths
  */
-function createCanvasStub(rect: Partial<DOMRect>): HTMLCanvasElement {
+function createCanvasStub(
+  rect: Partial<DOMRect>,
+  border: { left: number; top: number } = { left: 0, top: 0 }
+): HTMLCanvasElement {
   return {
     getBoundingClientRect: () => rect as DOMRect,
+    clientLeft: border.left,
+    clientTop: border.top,
   } as unknown as HTMLCanvasElement;
 }
 
@@ -32,6 +37,29 @@ describe("getClickCoordinates", () => {
     const canvas = createCanvasStub({ left: 0, top: 0 });
     const event = createMouseEvent(20, 10);
     expect(getClickCoordinates(canvas, event, 10)).toEqual({ row: 1, col: 2 });
+  });
+
+  test("枠線の太さを左右・上下それぞれ差し引く", () => {
+    const canvas = createCanvasStub({ left: 100, top: 50 }, { left: 2, top: 5 });
+    // 枠線の内側を原点とした (19.5, 9.5)。左と上の太さを取り違えると別のセルになる
+    const event = createMouseEvent(100 + 2 + 19.5, 50 + 5 + 9.5);
+    expect(getClickCoordinates(canvas, event, 10)).toEqual({ row: 0, col: 1 });
+  });
+
+  test("枠線があっても、セル内のどこを押しても同じセルになる", () => {
+    const canvas = createCanvasStub({ left: 100, top: 50 }, { left: 2, top: 2 });
+    for (let dy = 0.5; dy < 10; dy++) {
+      for (let dx = 0.5; dx < 10; dx++) {
+        const event = createMouseEvent(100 + 2 + 100 + dx, 50 + 2 + 100 + dy);
+        expect(getClickCoordinates(canvas, event, 10)).toEqual({ row: 10, col: 10 });
+      }
+    }
+  });
+
+  test("枠線の上は、フィールドの範囲外の座標になる", () => {
+    const canvas = createCanvasStub({ left: 100, top: 50 }, { left: 2, top: 2 });
+    const event = createMouseEvent(101, 51);
+    expect(getClickCoordinates(canvas, event, 10)).toEqual({ row: -1, col: -1 });
   });
 });
 
